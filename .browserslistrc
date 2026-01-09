@@ -1,0 +1,23 @@
+# 浏览器兼容性配置
+# 支持现代浏览器，同时保持向后兼容
+# 覆盖约 95% 的用户
+
+# 现代浏览器
+> 0.5%
+last 2 versions
+Firefox ESR
+
+# 特定浏览器版本
+not dead
+not op_mini all
+
+# 移动端支持
+iOS >= 12
+Android >= 6
+
+# 桌面端支持
+Chrome >= 63
+Firefox >= 67
+Safari >= 12
+Edge >= 79
+

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>项目招投标搜索引擎 - 首页</title>
+        <link rel="icon" href="static/favicon.svg" type="image/svg+xml" />
+        <link rel="alternate icon" href="static/favicon.svg" />
+        <link href="static/css/bootstrap.min.css?v=20251106" rel="stylesheet" />
+        <link rel="stylesheet" href="static/css/style.css?v=20251202-01" />
+        <!-- Font Awesome - 使用多个CDN备用 -->
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+            integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
+            crossorigin="anonymous"
+            referrerpolicy="no-referrer"
+        />
+        <script>
+            // 如果Font Awesome加载失败，尝试备用CDN
+            window.addEventListener('load', function() {
+                if (!document.querySelector('.fa, .fas, .far, .fab')) {
+                    console.warn('Font Awesome可能未加载，尝试备用CDN');
+                    const link = document.createElement('link');
+                    link.rel = 'stylesheet';
+                    link.href = 'https://cdn.bootcdn.net/ajax/libs/font-awesome/6.0.0/css/all.min.css';
+                    document.head.appendChild(link);
+                }
+            });
+        </script>
+    </head>
+    <body>
+        <nav class="navbar navbar-expand-lg navbar-light navbar-main">
+            <div class="container">
+                <a class="navbar-brand" href=".">
+                    <img src="static/favicon.svg" alt="Logo" class="app-logo-icon" />
+                </a>
+                <button
+                    class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#mainNavbar"
+                    aria-controls="mainNavbar"
+                    aria-expanded="false"
+                    aria-label="切换导航"
+                >
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link active" aria-current="page" href=".">首页</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="search">搜索</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="login">我的</a>
+                        </li>
+                    </ul>
+                    <div class="d-flex align-items-center gap-3">
+                        <div
+                            class="home-auth-summary d-none align-items-center gap-2"
+                            id="home-auth-summary"
+                        >
+                            <span class="text-muted small"
+                                >已登录：<strong id="home-auth-username"></strong
+                            ></span>
+                            <button class="btn btn-outline-secondary btn-sm" id="logout-btn">
+                                <i class="fas fa-sign-out-alt me-1"></i> 退出
+                            </button>
+                        </div>
+                        <a
+                            href="login"
+                            class="btn btn-outline-primary"
+                            id="home-login-btn"
+                            title="登录"
+                        >
+                            <i class="fas fa-circle-user"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="home-hero py-5">
+            <div class="container">
+                <div class="home-hero-grid">
+                    <div class="home-hero-text">
+                        <span class="home-hero-chip">
+                            <i class="fas fa-bolt me-1"></i>
+                            数据聚合 · 智能筛选
+                        </span>
+                        <h1>项目招投标搜索引擎</h1>
+                        <p class="lead">
+                            聚焦全国权威来源，实时监控关键行业的招投标动态。
+                            输入关键词即可直达搜索页，精准定位最新机会。
+                        </p>
+                        <form class="home-hero-search" method="get" action="search">
+                            <label for="home-search-input" class="visually-hidden"
+                                >搜索关键词</label
+                            >
+                            <input
+                                type="text"
+                                id="home-search-input"
+                                name="q"
+                                placeholder="例如：数据中心、云专线、IDC..."
+                                autocomplete="off"
+                            />
+                            <button class="btn btn-primary btn-lg" type="submit">
+                                <i class="fas fa-search me-2"></i> 开始搜索
+                            </button>
+                        </form>
+                        <div class="home-hero-meta">
+                            <div>
+                                <strong>1M+</strong>
+                                <span>累计监控记录</span>
+                            </div>
+                            <div>
+                                <strong>50+</strong>
+                                <span>权威来源站点</span>
+                            </div>
+                            <div>
+                                <strong>实时</strong>
+                                <span>智能任务调度</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="home-hero-visual">
+                        <img src="static/img/Home/Data extraction.gif" alt="数据可视化插画" />
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <section class="home-feature-list py-5">
+            <div class="container">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="home-feature-card">
+                            <div class="home-feature-icon">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <h3>标准化数据</h3>
+                            <p>自动去重、字段清洗与关键词标注，提升研判效率。</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="home-feature-card">
+                            <div class="home-feature-icon">
+                                <i class="fas fa-filter"></i>
+                            </div>
+                            <h3>多维筛选</h3>
+                            <p>支持关键词逻辑、时间窗口与来源过滤，精准定位。</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="home-feature-card">
+                            <div class="home-feature-icon">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <h3>自动任务</h3>
+                            <p>后台定时刷新，结合自定义关键词，自动推送数据。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="home-cta py-5">
+            <div class="container text-center">
+                <h2>立即体验智能搜索</h2>
+                <p class="text-muted mb-4">跳转搜索页，使用完整的筛选工具和历史记录。</p>
+                <a class="btn btn-primary btn-lg" href="search">
+                    <i class="fas fa-arrow-right me-2"></i> 进入搜索页
+                </a>
+            </div>
+        </section>
+
+        <footer class="home-footer mt-5">
+            <div class="footer-toggle-bar" data-bs-toggle="collapse" data-bs-target="#footerContent" aria-expanded="false" aria-controls="footerContent">
+                <div class="container">
+                    <div class="footer-toggle-content">
+                        <span class="footer-toggle-text">
+                            <i class="fas fa-info-circle me-2"></i>
+                            网站信息
+                        </span>
+                        <i class="fas fa-chevron-up footer-toggle-icon"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="collapse" id="footerContent">
+                <div class="container py-4">
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <h5 class="footer-title">关于我们</h5>
+                            <p class="footer-text">
+                                项目招投标搜索引擎致力于聚合全国权威来源的招投标信息，
+                                提供实时监控、智能筛选和精准搜索服务，助力企业快速发现商机。
+                            </p>
+                        </div>
+                        <div class="col-md-4">
+                            <h5 class="footer-title">快速链接</h5>
+                            <ul class="footer-links">
+                                <li><a href=".">首页</a></li>
+                                <li><a href="search">搜索</a></li>
+                                <li><a href="login">我的</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4">
+                            <h5 class="footer-title">联系方式</h5>
+                            <p class="footer-text">
+                                <i class="fas fa-envelope me-2"></i>
+                                <a href="mailto:3312424831@qq.com">3312424831@qq.com</a>
+                            </p>
+                        </div>
+                    </div>
+                    <hr class="footer-divider" />
+                    <div class="footer-bottom">
+                        <div class="row align-items-center">
+                            <div class="col-12 text-center">
+                                <p class="footer-copyright mb-0">
+                                    &copy; 2025 项目招投标搜索引擎. 保留所有权利.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 11000"></div>
+
+        <script src="static/js/jquery.min.js?v=20251106"></script>
+        <script src="static/js/bootstrap.bundle.min.js?v=20251106"></script>
+        <script src="static/js/app.config.js?v=20251202-01"></script>
+        <script src="static/js/app.auth.js?v=20251202-01"></script>
+        <script>
+            $(document).ready(function () {
+                initAuthSection();
+                
+                // 初始化页脚折叠功能
+                const footerToggle = document.querySelector('.footer-toggle-bar');
+                const footerContent = document.getElementById('footerContent');
+                
+                if (footerToggle && footerContent) {
+                    // 监听Bootstrap collapse事件，更新aria-expanded属性
+                    footerContent.addEventListener('show.bs.collapse', function () {
+                        footerToggle.setAttribute('aria-expanded', 'true');
+                    });
+                    
+                    footerContent.addEventListener('hide.bs.collapse', function () {
+                        footerToggle.setAttribute('aria-expanded', 'false');
+                    });
+                    
+                    // 初始化状态：默认折叠
+                    footerToggle.setAttribute('aria-expanded', 'false');
+                }
+            });
+        </script>
+    </body>
+</html>

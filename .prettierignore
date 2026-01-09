@@ -1,0 +1,10 @@
+# 忽略文件
+node_modules/
+*.min.js
+*.min.css
+jquery.min.js
+bootstrap.bundle.min.js
+
+# 忽略 Markdown 文件（避免编码问题）
+*.md
+

@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>登录 / 注册 - 项目招投标搜索引擎</title>
+        <link rel="icon" href="static/favicon.svg" type="image/svg+xml" />
+        <link rel="alternate icon" href="static/favicon.svg" />
+        <link href="static/css/bootstrap.min.css?v=20251106" rel="stylesheet" />
+        <link rel="stylesheet" href="static/css/style.css?v=20251202-11" />
+        <!-- Font Awesome - 使用多个CDN备用 -->
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+            integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
+            crossorigin="anonymous"
+            referrerpolicy="no-referrer"
+        />
+        <script>
+            // 如果Font Awesome加载失败，尝试备用CDN
+            window.addEventListener('load', function() {
+                if (!document.querySelector('.fa, .fas, .far, .fab')) {
+                    console.warn('Font Awesome可能未加载，尝试备用CDN');
+                    const link = document.createElement('link');
+                    link.rel = 'stylesheet';
+                    link.href = 'https://cdn.bootcdn.net/ajax/libs/font-awesome/6.0.0/css/all.min.css';
+                    document.head.appendChild(link);
+                }
+            });
+        </script>
+    </head>
+    <body class="login-page-body">
+        <nav class="navbar navbar-expand-lg navbar-light navbar-main">
+            <div class="container">
+                <a class="navbar-brand" href="../">
+                    <img src="static/favicon.svg" alt="Logo" class="app-logo-icon" />
+                </a>
+                <button
+                    class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#mainNavbar"
+                    aria-controls="mainNavbar"
+                    aria-expanded="false"
+                    aria-label="切换导航"
+                >
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link" href="../">首页</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="search">搜索</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" aria-current="page" href=".">我的</a>
+                        </li>
+                    </ul>
+                    <div class="d-flex align-items-center gap-3">
+                        <div
+                            class="home-auth-summary d-none align-items-center gap-2"
+                            id="login-page-auth-summary"
+                        >
+                            <span class="text-muted small"
+                                >已登录：<strong id="login-page-auth-username"></strong
+                            ></span>
+                            <button class="btn btn-outline-secondary btn-sm" id="logout-btn">
+                                <i class="fas fa-sign-out-alt me-1"></i> 退出
+                            </button>
+                        </div>
+                        <a
+                            href="."
+                            class="btn btn-outline-primary"
+                            id="login-page-login-btn"
+                            title="登录"
+                        >
+                            <i class="fas fa-circle-user"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="login-page-container" id="login-page">
+            <div class="login-dashboard-layout">
+                <div class="profile-shell auth-only checking-auth" id="profile-shell">
+                    <div class="profile-shell-header" style="display: none;">
+                        <div>
+                            <h1 class="profile-shell-title" id="profile-shell-title">
+                                登录 / 注册
+                            </h1>
+                            <p class="profile-shell-subtitle" id="profile-shell-subtitle">
+                                登录后即可管理账号、偏好与收藏
+                            </p>
+                        </div>
+                    </div>
+                    <div class="profile-shell-inner" style="display: none;">
+                        <div class="profile-nav" id="profile-nav">
+                            <button
+                                type="button"
+                                class="profile-nav-item active"
+                                data-target-panel="auth-panel"
+                                title="登录 / 注册"
+                                data-requires-auth="false"
+                            >
+                                <i class="fas fa-right-to-bracket"></i>
+                                <span>登录</span>
+                            </button>
+                            <button
+                                type="button"
+                                class="profile-nav-item requires-auth-nav d-none"
+                                data-target-panel="account-panel"
+                                title="账号信息"
+                                data-requires-auth="true"
+                            >
+                                <i class="fas fa-user"></i>
+                                <span>账号</span>
+                            </button>
+                            <button
+                                type="button"
+                                class="profile-nav-item requires-auth-nav d-none"
+                                data-target-panel="preferences-panel"
+                                title="搜索偏好"
+                                data-requires-auth="true"
+                            >
+                                <i class="fas fa-sliders-h"></i>
+                                <span>偏好</span>
+                            </button>
+                            <button
+                                type="button"
+                                class="profile-nav-item requires-auth-nav d-none"
+                                data-target-panel="favorites-panel"
+                                title="我的收藏"
+                                data-requires-auth="true"
+                            >
+                                <i class="fas fa-star"></i>
+                                <span>收藏</span>
+                            </button>
+                            <button
+                                type="button"
+                                class="profile-nav-item requires-auth-nav d-none"
+                                data-target-panel="user-approval-panel"
+                                title="用户审核（仅管理员）"
+                                data-requires-auth="true"
+                                data-requires-admin="true"
+                            >
+                                <i class="fas fa-user-check"></i>
+                                <span>用户审核</span>
+                            </button>
+                            <button
+                                type="button"
+                                class="profile-nav-item requires-auth-nav d-none"
+                                data-target-panel="admin-dashboard-panel"
+                                title="数据看板（仅管理员）"
+                                data-requires-auth="true"
+                                data-requires-admin="true"
+                            >
+                                <i class="fas fa-chart-line"></i>
+                                <span>数据看板</span>
+                            </button>
+                        </div>
+
+                        <div class="profile-content">
+                            <!-- 登录 / 注册面板 -->
+                            <div id="auth-panel" class="profile-panel">
+                                <div class="auth-inner-card">
+                                    <div class="auth-switch">
+                                        <button
+                                            type="button"
+                                            class="auth-switch-btn active"
+                                            data-auth-target="login"
+                                            id="auth-tab-login"
+                                        >
+                                            <i class="fas fa-right-to-bracket me-2"></i> 登录
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="auth-switch-btn"
+                                            data-auth-target="register"
+                                            id="auth-tab-register"
+                                        >
+                                            <i class="fas fa-user-plus me-2"></i> 注册
+                                        </button>
+                                    </div>
+                                    <div class="login-panels-wrapper" id="login-panels">
+                                        <div class="auth-panel auth-panel-login">
+                                            <form id="login-form" autocomplete="off">
+                                                <div class="form-group">
+                                                    <label for="login-username" class="form-label">
+                                                        <i class="fas fa-user"></i>
+                                                        <span>用户名</span>
+                                                    </label>
+                                                    <input
+                                                        type="text"
+                                                        class="form-control auth-input"
+                                                        id="login-username"
+                                                        placeholder="请输入用户名"
+                                                        maxlength="50"
+                                                        autocomplete="username"
+                                                        required
+                                                    />
+                                                </div>
+                                                <div class="form-group">
+                                                    <label for="login-password" class="form-label">
+                                                        <i class="fas fa-lock"></i>
+                                                        <span>密码</span>
+                                                    </label>
+                                                    <input
+                                                        type="password"
+                                                        class="form-control auth-input"
+                                                        id="login-password"
+                                                        placeholder="请输入密码"
+                                                        autocomplete="current-password"
+                                                        required
+                                                    />
+                                                </div>
+                                                <button
+                                                    type="submit"
+                                                    class="btn btn-primary auth-submit-btn"
+                                                    id="login-submit"
+                                                >
+                                                    <span>登录</span>
+                                                    <i class="fas fa-arrow-right"></i>
+                                                </button>
+                                                <div class="auth-footer">
+                                                    <button
+                                                        type="button"
+                                                        class="register-toggle-link"
+                                                        id="register-toggle"
+                                                    >
+                                                        还没有账号？<span>立即注册</span>
+                                                    </button>
+                                                </div>
+                                            </form>
+                                            <div id="auth-feedback" class="form-feedback"></div>
+                                        </div>
+
+                                        <div class="auth-panel auth-panel-register">
+                                            <form id="register-form" autocomplete="off">
+                                                <div class="form-group">
+                                                    <label
+                                                        for="register-username"
+                                                        class="form-label"
+                                                    >
+                                                        <i class="fas fa-user"></i>
+                                                        <span>用户名</span>
+                                                    </label>
+                                                    <input
+                                                        type="text"
+                                                        class="form-control auth-input"
+                                                        id="register-username"
+                                                        placeholder="3-20位字母/数字/下划线"
+                                                        maxlength="50"
+                                                        required
+                                                    />
+                                                </div>
+                                                <div class="form-group">
+                                                    <label
+                                                        for="register-password"
+                                                        class="form-label"
+                                                    >
+                                                        <i class="fas fa-lock"></i>
+                                                        <span>密码</span>
+                                                    </label>
+                                                    <input
+                                                        type="password"
+                                                        class="form-control auth-input"
+                                                        id="register-password"
+                                                        placeholder="至少6位密码"
+                                                        required
+                                                    />
+                                                </div>
+                                                <div class="form-group">
+                                                    <label
+                                                        for="register-confirm"
+                                                        class="form-label"
+                                                    >
+                                                        <i class="fas fa-lock"></i>
+                                                        <span>确认密码</span>
+                                                    </label>
+                                                    <input
+                                                        type="password"
+                                                        class="form-control auth-input"
+                                                        id="register-confirm"
+                                                        placeholder="再次输入密码"
+                                                        required
+                                                    />
+                                                </div>
+                                                <div
+                                                    class="form-group d-none"
+                                                    id="register-captcha-group"
+                                                >
+                                                    <label
+                                                        for="register-captcha-code"
+                                                        class="form-label"
+                                                    >
+                                                        <i class="fas fa-shield-alt"></i>
+                                                        <span>验证码</span>
+                                                    </label>
+                                                    <div
+                                                        class="d-flex align-items-center gap-3 flex-nowrap"
+                                                    >
+                                                        <input
+                                                            type="text"
+                                                            class="form-control auth-input flex-grow-1"
+                                                            id="register-captcha-code"
+                                                            placeholder="输入右侧验证码"
+                                                            maxlength="10"
+                                                            autocomplete="off"
+                                                        />
+                                                        <img
+                                                            id="register-captcha-image"
+                                                            alt="验证码"
+                                                            class="captcha-image rounded border"
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            class="btn btn-outline-secondary btn-sm"
+                                                            id="register-captcha-refresh"
+                                                        >
+                                                            <i class="fas fa-rotate"></i> 换一张
+                                                        </button>
+                                                    </div>
+                                                    <small
+                                                        class="form-text text-muted"
+                                                        id="register-captcha-hint"
+                                                        >验证码加载中...</small
+                                                    >
+                                                </div>
+                                                <button
+                                                    type="submit"
+                                                    class="btn btn-primary auth-submit-btn"
+                                                    id="register-submit"
+                                                >
+                                                    <span>注册并登录</span>
+                                                    <i class="fas fa-arrow-right"></i>
+                                                </button>
+                                                <div class="auth-footer">
+                                                    <button
+                                                        type="button"
+                                                        class="register-back-link"
+                                                        id="register-back"
+                                                    >
+                                                        已有账号？<span>返回登录</span>
+                                                    </button>
+                                                </div>
+                                            </form>
+                                            <div id="register-feedback" class="form-feedback"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 账号信息面板 -->
+                            <div id="account-panel" class="profile-panel requires-auth d-none">
+                                <div id="account-section" class="account-section d-none">
+                                    <div class="account-header">
+                                        <div class="account-avatar">
+                                            <i class="fas fa-user-shield"></i>
+                                        </div>
+                                        <div>
+                                            <div class="account-title">
+                                                <span id="account-username">—</span>
+                                                <span
+                                                    class="account-role-badge"
+                                                    id="account-role-badge"
+                                                    >成员</span
+                                                >
+                                            </div>
+                                            <div class="account-meta text-muted">
+                                                <span
+                                                    ><i class="fas fa-building me-1"></i
+                                                    ><span id="account-org">团队账号</span></span
+                                                >
+                                                <span class="ms-3"
+                                                    ><i class="fas fa-id-badge me-1"></i
+                                                    ><span id="account-role-text"
+                                                        >普通成员</span
+                                                    ></span
+                                                >
+                                            </div>
+                                        </div>
+                                        <div class="ms-auto d-flex">
+                                            <button
+                                                class="btn btn-outline-secondary btn-sm"
+                                                id="logout-btn"
+                                            >
+                                                <i class="fas fa-sign-out-alt me-1"></i> 退出登录
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="account-stats">
+                                        <div class="account-stat-item">
+                                            <div class="label">我的收藏</div>
+                                            <div class="value" id="account-fav-count">0</div>
+                                        </div>
+                                        <div class="account-stat-item">
+                                            <div class="label">默认搜索模式</div>
+                                            <div class="value" id="account-search-mode-label">
+                                                任意匹配 (OR)
+                                            </div>
+                                        </div>
+                                        <div class="account-stat-item">
+                                            <div class="label">默认时间范围</div>
+                                            <div class="value" id="account-date-range-label">
+                                                全部时间
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 搜索偏好面板 -->
+                            <div id="preferences-panel" class="profile-panel requires-auth d-none">
+                                <div id="preferences-section" class="preferences-section d-none">
+                                    <div class="preferences-header">
+                                        <h2>
+                                            <i class="fas fa-sliders-h me-2"></i>
+                                            我的搜索偏好
+                                        </h2>
+                                        <p class="text-muted mb-0">
+                                            这些设置会影响搜索页的默认行为，仅对当前账号生效。
+                                        </p>
+                                    </div>
+                                    <div class="preferences-body">
+                                        <div class="pref-group">
+                                            <div class="pref-label">
+                                                <span>默认关键词逻辑</span>
+                                                <span class="hint"
+                                                    >控制 OR / AND 搜索，适合不同精度需求</span
+                                                >
+                                            </div>
+                                            <div class="pref-pills" id="pref-search-mode">
+                                                <button
+                                                    type="button"
+                                                    class="pref-pill"
+                                                    data-pref-search-mode="or"
+                                                >
+                                                    任意匹配 (OR)
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="pref-pill"
+                                                    data-pref-search-mode="and"
+                                                >
+                                                    全部匹配 (AND)
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div class="pref-group">
+                                            <div class="pref-label">
+                                                <span>默认时间范围</span>
+                                                <span class="hint"
+                                                    >进入搜索页时自动应用，便于聚焦最近公告</span
+                                                >
+                                            </div>
+                                            <div class="pref-pills" id="pref-date-range">
+                                                <button
+                                                    type="button"
+                                                    class="pref-pill"
+                                                    data-pref-date-range="7"
+                                                >
+                                                    最近 7 天
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="pref-pill"
+                                                    data-pref-date-range="30"
+                                                >
+                                                    最近 30 天
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="pref-pill"
+                                                    data-pref-date-range="all"
+                                                >
+                                                    全部时间
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div class="pref-group">
+                                            <div class="pref-label">
+                                                <span>默认排序方式</span>
+                                                <span class="hint"
+                                                    >控制列表按时间正序 / 倒序显示</span
+                                                >
+                                            </div>
+                                            <div class="pref-pills" id="pref-sort-order">
+                                                <button
+                                                    type="button"
+                                                    class="pref-pill"
+                                                    data-pref-sort-order="desc"
+                                                >
+                                                    时间降序（最新在前）
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="pref-pill"
+                                                    data-pref-sort-order="asc"
+                                                >
+                                                    时间升序（最早在前）
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 收藏夹面板 -->
+                            <div id="favorites-panel" class="profile-panel requires-auth d-none">
+                                <div id="favorites-section" class="favorites-section d-none">
+                                    <div class="favorites-header">
+                                        <div>
+                                            <h2>
+                                                <i class="fas fa-star text-danger me-2"></i>
+                                                我的收藏夹
+                                            </h2>
+                                            <p class="text-muted mb-0">
+                                                在搜索页点击每条公告后的
+                                                <strong>收藏</strong> 按钮，这里会显示你关注的公告。
+                                            </p>
+                                        </div>
+                                        <div class="favorites-actions">
+                                            <button
+                                                type="button"
+                                                class="btn btn-outline-primary btn-sm"
+                                                id="favorites-export-btn"
+                                            >
+                                                <i class="fas fa-download me-1"></i> 导出收藏
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="favorites-list" class="favorites-list">
+                                        <!-- 收藏列表由 JS 渲染 -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 用户审核面板（仅管理员可见） -->
+                            <div
+                                id="user-approval-panel"
+                                class="profile-panel requires-auth d-none"
+                                data-requires-admin="true"
+                            >
+                                <div
+                                    id="user-approval-section"
+                                    class="user-approval-section d-none"
+                                >
+                                    <div class="user-approval-header">
+                                        <div>
+                                            <h2>
+                                                <i class="fas fa-user-check me-2"></i>
+                                                用户审核
+                                            </h2>
+                                            <p class="text-muted mb-0">
+                                                仅管理员可见。用于审核新注册用户，控制哪些账号可以登录系统。
+                                            </p>
+                                        </div>
+                                        <div class="user-approval-actions">
+                                            <button
+                                                type="button"
+                                                class="btn btn-outline-secondary btn-sm"
+                                                id="user-approval-refresh-btn"
+                                            >
+                                                <i class="fas fa-rotate"></i> 刷新列表
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="user-approval-body">
+                                        <div
+                                            class="d-flex justify-content-between align-items-center mb-2"
+                                        >
+                                            <div
+                                                class="text-muted small"
+                                                id="user-approval-summary"
+                                            >
+                                                点击右上角“刷新列表”以获取待审核用户。
+                                            </div>
+                                        </div>
+                                        <div class="table-responsive">
+                                            <table
+                                                class="table table-sm align-middle mb-0"
+                                                id="user-approval-table"
+                                                style="display: none;"
+                                            >
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th style="width: 56px;">#</th>
+                                                        <th>用户名</th>
+                                                        <th style="width: 96px;">角色</th>
+                                                        <th style="width: 96px;">状态</th>
+                                                        <th style="width: 180px;">注册时间</th>
+                                                        <th style="width: 200px;" class="text-end">
+                                                            操作
+                                                        </th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody></tbody>
+                                            </table>
+                                        </div>
+                                        <div
+                                            class="text-muted small py-3 text-center"
+                                            id="user-approval-empty"
+                                            style="display: none;"
+                                        >
+                                            当前没有待审核的用户。
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 管理员数据看板面板（仅管理员可见，简单统计） -->
+                            <div
+                                id="admin-dashboard-panel"
+                                class="profile-panel requires-auth d-none"
+                                data-requires-admin="true"
+                            >
+                                <div id="admin-dashboard-section" class="admin-dashboard-section d-none">
+                                    <div class="user-approval-header">
+                                        <div>
+                                            <h2>
+                                                <i class="fas fa-chart-line me-2"></i>
+                                                招投标数据看板（管理员）
+                                            </h2>
+                                            <p class="text-muted mb-0">
+                                                用于轻量化监控近期采集规模、主要来源分布及整体数据质量概况。
+                                            </p>
+                                        </div>
+                                        <div class="user-approval-actions">
+                                            <button
+                                                type="button"
+                                                class="btn btn-outline-secondary btn-sm"
+                                                id="admin-dashboard-refresh-btn"
+                                            >
+                                                <i class="fas fa-rotate"></i> 刷新统计
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="user-approval-body">
+                                        <div class="row g-3 mb-3" id="admin-dashboard-kpis">
+                                            <div class="col-md-4">
+                                                <div class="card shadow-sm border-0 small">
+                                                    <div class="card-body">
+                                                        <div class="text-muted small mb-1">当前总量</div>
+                                                        <div class="h4 mb-0" id="admin-kpi-total">-</div>
+                                                        <div class="text-muted small mt-1">
+                                                            sms 表中记录总条数
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="card shadow-sm border-0 small">
+                                                    <div class="card-body">
+                                                        <div class="text-muted small mb-1">近 7 天采集</div>
+                                                        <div class="h4 mb-0" id="admin-kpi-7d">-</div>
+                                                        <div class="text-muted small mt-1">
+                                                            按 time 字段统计，含今天在内最近 7 天
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="card shadow-sm border-0 small">
+                                                    <div class="card-body">
+                                                        <div class="text-muted small mb-1">近 30 天采集</div>
+                                                        <div class="h4 mb-0" id="admin-kpi-30d">-</div>
+                                                        <div class="text-muted small mt-1">
+                                                            粗粒度监控近期采集趋势
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row g-4">
+                                            <div class="col-md-6">
+                                                <h6 class="mb-2">近 30 天主要来源 TOP5</h6>
+                                                <div class="table-responsive">
+                                                    <table class="table table-sm align-middle mb-0">
+                                                        <thead class="table-light">
+                                                            <tr>
+                                                                <th style="width: 56px;">#</th>
+                                                                <th>来源</th>
+                                                                <th style="width: 120px;">条数</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="admin-source-tbody">
+                                                            <tr>
+                                                                <td colspan="3" class="text-muted small">
+                                                                    暂无数据，请先刷新统计。
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <h6 class="mb-2">近 30 天关键词 TOP10（按 keyword 字段）</h6>
+                                                <div class="table-responsive">
+                                                    <table class="table table-sm align-middle mb-0">
+                                                        <thead class="table-light">
+                                                            <tr>
+                                                                <th style="width: 56px;">#</th>
+                                                                <th>关键词</th>
+                                                                <th style="width: 120px;">次数</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="admin-keyword-tbody">
+                                                            <tr>
+                                                                <td colspan="3" class="text-muted small">
+                                                                    暂无数据，请先刷新统计。
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <hr class="my-4" />
+
+                                        <div>
+                                            <h6 class="mb-2">数据质量概览</h6>
+                                            <p class="text-muted small mb-2" id="admin-quality-summary">
+                                                缺失率和重复率基于 sms 表字段统计结果，用于提供数据质量的整体参考。
+                                            </p>
+                                            <div class="row g-3" id="admin-quality-cards">
+                                                <div class="col-md-3 col-6">
+                                                    <div class="card shadow-sm border-0 small">
+                                                        <div class="card-body">
+                                                            <div class="text-muted small mb-1">
+                                                                标题缺失率
+                                                            </div>
+                                                            <div class="h5 mb-0" id="admin-miss-title">
+                                                                -
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3 col-6">
+                                                    <div class="card shadow-sm border-0 small">
+                                                        <div class="card-body">
+                                                            <div class="text-muted small mb-1">
+                                                                链接缺失率
+                                                            </div>
+                                                            <div class="h5 mb-0" id="admin-miss-url">
+                                                                -
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3 col-6">
+                                                    <div class="card shadow-sm border-0 small">
+                                                        <div class="card-body">
+                                                            <div class="text-muted small mb-1">
+                                                                时间缺失率
+                                                            </div>
+                                                            <div class="h5 mb-0" id="admin-miss-time">
+                                                                -
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3 col-6">
+                                                    <div class="card shadow-sm border-0 small">
+                                                        <div class="card-body">
+                                                            <div class="text-muted small mb-1">
+                                                                来源缺失率
+                                                            </div>
+                                                            <div class="h5 mb-0" id="admin-miss-source">
+                                                                -
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3 col-6">
+                                                    <div class="card shadow-sm border-0 small">
+                                                        <div class="card-body">
+                                                            <div class="text-muted small mb-1">
+                                                                URL 重复率
+                                                            </div>
+                                                            <div class="h5 mb-0" id="admin-dup-url">
+                                                                -
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="static/js/jquery.min.js?v=20251106"></script>
+        <script src="static/js/bootstrap.bundle.min.js?v=20251106"></script>
+        <script src="static/js/app.config.js?v=20251202-01"></script>
+        <script src="static/js/app.favorites.js?v=20251203-01"></script>
+        <script src="static/js/app.auth.js?v=20251202-01"></script>
+        <script>
+            $(function () {
+                initAuthSection();
+                // 登录页初始化时同步渲染收藏夹（在登录状态就绪后会再次刷新）
+                if (typeof renderFavoritesOnMyPage === 'function') {
+                    renderFavoritesOnMyPage();
+                }
+            });
+        </script>
+    </body>
+</html>

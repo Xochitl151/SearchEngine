@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 数据库及本地缓存
+*.db
+*.db-shm
+*.db-wal
+sms.db
+sms.db-shm
+sms.db-wal
+sms.json
+storage_state.json
+storage_state_backup.json
+
+# 日志与运行输出
+logs/
+outputs/
+*.log
+
+# 环境变量
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 操作系统
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 备份文件
+*.backup.*
+*_backup_*
+*.bak
+
+# 前端构建输出
+static/dist/
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml

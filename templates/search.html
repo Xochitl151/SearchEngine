@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>项目招投标搜索引擎</title>
+        <link rel="icon" href="static/favicon.svg" type="image/svg+xml" />
+        <link rel="alternate icon" href="static/favicon.svg" />
+        <link href="static/css/bootstrap.min.css?v=20251106" rel="stylesheet" />
+        <link rel="stylesheet" href="static/css/style.css?v=20251202-01" />
+        <!-- Font Awesome - 使用多个CDN备用 -->
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+            integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
+            crossorigin="anonymous"
+            referrerpolicy="no-referrer"
+        />
+        <script>
+            // 如果Font Awesome加载失败，尝试备用CDN
+            window.addEventListener('load', function() {
+                if (!document.querySelector('.fa, .fas, .far, .fab')) {
+                    console.warn('Font Awesome可能未加载，尝试备用CDN');
+                    const link = document.createElement('link');
+                    link.rel = 'stylesheet';
+                    link.href = 'https://cdn.bootcdn.net/ajax/libs/font-awesome/6.0.0/css/all.min.css';
+                    document.head.appendChild(link);
+                }
+            });
+        </script>
+    </head>
+    <body>
+        <nav class="navbar navbar-expand-lg navbar-light navbar-main">
+            <div class="container">
+                <a class="navbar-brand" href="../">
+                    <img src="static/favicon.svg" alt="Logo" class="app-logo-icon" />
+                </a>
+                <button
+                    class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#mainNavbar"
+                    aria-controls="mainNavbar"
+                    aria-expanded="false"
+                    aria-label="切换导航"
+                >
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link" href="../">首页</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" aria-current="page" href=".">搜索</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="login">我的</a>
+                        </li>
+                    </ul>
+                    <div class="d-flex align-items-center gap-3">
+                        <div
+                            class="home-auth-summary d-none align-items-center gap-2"
+                            id="home-auth-summary"
+                        >
+                            <span class="text-muted small"
+                                >已登录：<strong id="home-auth-username"></strong
+                            ></span>
+                            <button class="btn btn-outline-secondary btn-sm" id="logout-btn">
+                                <i class="fas fa-sign-out-alt me-1"></i> 退出
+                            </button>
+                        </div>
+                        <a
+                            href="login"
+                            class="btn btn-outline-primary"
+                            id="home-login-btn"
+                            title="登录"
+                        >
+                            <i class="fas fa-circle-user"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container app-main-container py-4">
+            <h1 class="mb-4 text-center">项目招投标搜索引擎</h1>
+
+            <!-- 搜索框 -->
+            <div class="search-section mb-4">
+                <div class="search-box">
+                    <input
+                        type="text"
+                        id="search-input"
+                        class="form-control"
+                        placeholder="输入标题关键词搜索..."
+                    />
+                    <button
+                        class="btn btn-outline-secondary"
+                        id="clear-search-btn"
+                        title="清除搜索"
+                        style="display: none"
+                    >
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <button class="btn btn-primary" id="search-btn">
+                        <i class="fas fa-search"></i> 搜索
+                    </button>
+                </div>
+                <div class="search-options mt-3 d-flex flex-wrap align-items-center gap-3">
+                    <div class="btn-group" role="group" aria-label="关键词逻辑">
+                        <input
+                            type="radio"
+                            class="btn-check"
+                            name="search-mode"
+                            id="mode-or"
+                            autocomplete="off"
+                            value="or"
+                            checked
+                        />
+                        <label class="btn btn-outline-primary" for="mode-or">任意匹配 (OR)</label>
+                        <input
+                            type="radio"
+                            class="btn-check"
+                            name="search-mode"
+                            id="mode-and"
+                            autocomplete="off"
+                            value="and"
+                        />
+                        <label class="btn btn-outline-primary" for="mode-and">全部匹配 (AND)</label>
+                    </div>
+                    <button class="btn help-toggle" id="help-toggle" title="多关键词搜索规则">
+                        <i class="fas fa-question-circle"></i>
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" id="clear-search-history">
+                        <i class="fas fa-trash-alt"></i> 清除历史
+                    </button>
+                </div>
+                <div id="search-help" class="search-help d-none mt-2">
+                    <div class="help-content">
+                        <div class="help-title"><i class="fas fa-lightbulb"></i> 搜索使用说明</div>
+                        <ul class="help-list">
+                            <li>
+                                将多个关键词用空格或英文逗号分隔，例如：<code>云 专线</code> 或
+                                <code>云,专线</code>
+                            </li>
+                            <li>OR（默认）：任意一个关键词命中即返回结果，范围更广</li>
+                            <li>AND：需要同时包含所有关键词才返回，更加精准</li>
+                            <li>
+                                建议：单个关键词不少于 2 个字符；最多支持 5 个关键词（超过取前 5
+                                个）
+                            </li>
+                            <li>可配合“时间范围 / 来源”筛选一起使用</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="search-history mt-2 d-none">
+                    <div class="history-title"><i class="fas fa-history"></i> 最近搜索</div>
+                    <div class="history-list d-flex flex-wrap gap-2" id="search-history-list">
+                        <!-- 历史记录 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 关键词快速搜索按钮 -->
+            <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="keyword-tags-label"><i class="fas fa-tags"></i> 快速搜索：</div>
+                    <button
+                        class="btn btn-sm manage-keywords-btn"
+                        id="manage-keywords-btn"
+                        title="管理关键词"
+                    >
+                        <i class="fas fa-cog"></i> 管理关键词
+                    </button>
+                </div>
+                <div class="d-flex flex-wrap gap-2" id="keyword-buttons">
+                    <!-- 关键词按钮动态加载 -->
+                </div>
+            </div>
+
+            <!-- 时间段搜索和网站来源筛选 -->
+            <div class="mb-4 filter-section">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="filter-section-title mb-0">
+                        <i class="fas fa-filter"></i> 筛选条件
+                    </h5>
+                    <button
+                        class="btn btn-sm btn-outline-secondary"
+                        id="clear-filters-btn"
+                        title="清空所有筛选条件"
+                    >
+                        <i class="fas fa-redo"></i> 清空筛选
+                    </button>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="start-date" class="form-label">
+                            <i class="far fa-calendar-alt"></i> 开始日期
+                        </label>
+                        <input type="date" id="start-date" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label for="end-date" class="form-label">
+                            <i class="far fa-calendar-alt"></i> 结束日期
+                        </label>
+                        <input type="date" id="end-date" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label for="source-filter" class="form-label">
+                            <i class="fas fa-globe"></i> 网站来源
+                        </label>
+                        <select id="source-filter" class="form-select">
+                            <option value="">全部来源</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 排序选项 -->
+            <div class="mb-4 d-flex align-items-center gap-3" id="sort-controls">
+                <span class="sort-label">排序（按时间）：</span>
+                <button id="sort-order" class="sort-btn">
+                    <i class="fas fa-sort-amount-down"></i> 降序
+                </button>
+            </div>
+
+            <!-- 统计信息和刷新按钮 -->
+            <div class="stats-info mb-4">
+                <div class="stat-item">
+                    <i class="fas fa-database"></i>
+                    <span class="stat-label">总记录数：</span>
+                    <span class="stat-value" id="total-records">0</span>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-clock"></i>
+                    <span class="stat-label">最后更新：</span>
+                    <span class="stat-value" id="last-updated">未知</span>
+                </div>
+                <div class="stat-item">
+                    <button id="export-btn" title="导出当前筛选结果为 CSV">
+                        <i class="fas fa-download"></i> 导出 CSV
+                    </button>
+                    <!-- 导入数据按钮已隐藏：爬虫运行后会自动导入，无需手动操作 -->
+                    <!-- <button
+                        id="import-data-btn"
+                        title="导入数据（从 sms.json 导入到数据库，不执行爬虫）"
+                    >
+                        <i class="fas fa-upload"></i> 导入数据
+                    </button> -->
+                    <button id="refresh-btn" title="手动触发数据爬取和更新">
+                        <i class="fas fa-sync-alt"></i> 刷新数据
+                    </button>
+                    <span id="task-status" class="task-status"></span>
+                </div>
+            </div>
+
+            <!-- 结果区域 -->
+            <div id="results"></div>
+
+            <!-- 分页控件 -->
+            <nav aria-label="Page navigation example" class="mt-4">
+                <ul class="pagination justify-content-center" id="pagination">
+                    <!-- 分页按钮动态生成 -->
+                </ul>
+            </nav>
+        </div>
+
+        <!-- 回到顶部按钮 -->
+        <button id="back-to-top" class="back-to-top" title="回到顶部">
+            <i class="fas fa-arrow-up"></i>
+        </button>
+        <script src="static/js/jquery.min.js?v=20251106"></script>
+        <script src="static/js/bootstrap.bundle.min.js?v=20251106"></script>
+        <script src="static/js/app.config.js?v=20251202-01"></script>
+        <script src="static/js/app.favorites.js?v=20251203-01"></script>
+        <script src="static/js/app.history.js?v=20251125-17"></script>
+        <script src="static/js/app.data.js?v=20251125-17"></script>
+        <script src="static/js/app.keywords.js?v=20251202-01"></script>
+        <script src="static/js/app.tasks.js?v=20251125-17"></script>
+        <script src="static/js/app.auth.js?v=20251202-01"></script>
+        <script src="static/js/app.init.js?v=20251202-01"></script>
+
+        <!-- 关键词管理模态框 -->
+        <div
+            class="modal fade"
+            id="keywordsModal"
+            tabindex="-1"
+            aria-labelledby="keywordsModalLabel"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content keywords-modal-content">
+                    <div class="modal-header keywords-modal-header">
+                        <h5 class="modal-title" id="keywordsModalLabel">
+                            <i class="fas fa-tags"></i> 关键词管理
+                        </h5>
+                        <button
+                            type="button"
+                            class="btn-close btn-close-white"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"
+                        ></button>
+                    </div>
+                    <div class="modal-body keywords-modal-body">
+                        <div class="keyword-add-section mb-4">
+                            <label for="new-keyword-input" class="form-label keyword-form-label">
+                                <i class="fas fa-plus-circle me-2"></i>添加新关键词
+                            </label>
+                            <div class="input-group keyword-input-group">
+                                <input
+                                    type="text"
+                                    id="new-keyword-input"
+                                    class="form-control keyword-input"
+                                    placeholder="输入关键词（2-50个字符）"
+                                    maxlength="50"
+                                />
+                                <button class="btn keyword-add-btn" id="add-keyword-btn">
+                                    <i class="fas fa-plus"></i> 添加
+                                </button>
+                            </div>
+                            <small class="text-muted keyword-hint">
+                                <i class="fas fa-info-circle"></i>
+                                关键词将用于爬虫搜索，添加后可以选择立即启动爬虫或等待定时任务
+                            </small>
+                        </div>
+                        <div class="keyword-divider"></div>
+                        <div class="keyword-list-section">
+                            <label class="form-label keyword-form-label">
+                                <i class="fas fa-list me-2"></i>关键词列表
+                            </label>
+                            <div id="keywords-list" class="keywords-list-container">
+                                <!-- 关键词列表动态加载 -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer keywords-modal-footer">
+                        <button type="button" class="btn keyword-close-btn" data-bs-dismiss="modal">
+                            关闭
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 添加关键词后选择弹窗 -->
+        <div
+            class="modal fade"
+            id="keywordActionModal"
+            tabindex="-1"
+            aria-labelledby="keywordActionModalLabel"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="keywordActionModalLabel">
+                            <i class="fas fa-check-circle text-success"></i> 关键词添加成功
+                        </h5>
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"
+                        ></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-3">
+                            关键词 "<span id="added-keyword-name" class="fw-bold"></span>"
+                            已添加成功！
+                        </p>
+                        <p class="text-muted mb-3">请选择何时生效：</p>
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-primary btn-lg" id="start-crawl-now-btn">
+                                <i class="fas fa-play"></i> 现在启动爬虫（立即生效）
+                            </button>
+                            <button class="btn btn-outline-secondary" id="wait-scheduled-btn">
+                                <i class="fas fa-clock"></i> 等待定时爬虫（稍后生效）
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 操作密码输入模态框 -->
+        <div
+            class="modal fade"
+            id="passwordModal"
+            tabindex="-1"
+            aria-labelledby="passwordModalLabel"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="passwordModalLabel">
+                            <i class="fas fa-key"></i> 请输入刷新密码
+                        </h5>
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"
+                        ></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="text-muted mb-3">
+                            刷新数据需要输入操作密码（由管理员提供）。密码仅保存在当前浏览器中。
+                        </p>
+                        <input
+                            type="password"
+                            id="modal-password-input"
+                            class="form-control"
+                            placeholder="请输入刷新密码"
+                            autocomplete="off"
+                        />
+                    </div>
+                    <div class="modal-footer">
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary"
+                            id="modal-password-clear"
+                        >
+                            清除已保存的密码
+                        </button>
+                        <button type="button" class="btn btn-primary" id="modal-password-confirm">
+                            保存并继续
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast 提示容器 -->
+        <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 11000">
+            <!-- Toast 提示会动态插入这里 -->
+        </div>
+    </body>
+</html>

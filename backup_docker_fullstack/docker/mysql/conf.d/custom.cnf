@@ -1,0 +1,16 @@
+[mysqld]
+# 字符集配置
+character-set-server=utf8mb4
+collation-server=utf8mb4_unicode_ci
+
+# 性能优化（根据服务器配置调整）
+max_connections=200
+innodb_buffer_pool_size=1G
+innodb_log_file_size=256M
+
+# 时区设置
+default-time-zone='+08:00'
+
+[client]
+default-character-set=utf8mb4
+
